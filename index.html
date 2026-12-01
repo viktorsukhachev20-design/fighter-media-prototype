@@ -39,7 +39,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-html { scrollbar-color: var(--color-muted) var(--color-paper-2); }
+html { scrollbar-color: var(--color-muted) var(--color-paper-2); -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--color-paper-2); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
 ::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -66,11 +66,10 @@ a { color: inherit; }
 .link { justify-self: start; text-underline-offset: 0.2em; padding-block: var(--space-sm); }
 
 .phone { width: var(--phone-w); height: min(var(--phone-h), calc(100dvh - 2 * var(--space-lg))); display: flex; flex-direction: column; overflow: hidden; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-phone); }
-.bar { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-xs); }
-.wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; text-transform: uppercase; text-align: center; }
+.bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--space-xs); padding-bottom: var(--space-md); }
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl); line-height: 1; text-transform: uppercase; text-align: center; }
 .wordmark b { color: var(--color-accent); font-weight: inherit; }
 .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
-.iconbtn:hover { background: var(--color-paper-3); }
 .iconbtn:active { transform: scale(0.96); }
 [data-view="start"] .bar .iconbtn, [data-view="home"] .bar__back, [data-view="socials"] .bar__socials { visibility: hidden; }
 .screen { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-md) var(--space-md) var(--space-lg); }
@@ -82,22 +81,18 @@ form { display: grid; gap: var(--space-lg); }
 
 /* кнопки */
 .btn { min-height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-3); color: var(--color-ink); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.btn:hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .btn--primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
-.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink)); }
 .actions { display: grid; gap: var(--space-xs); }
 
 /* выбор: чипы и строки с радио */
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .chip { min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-xs) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-3); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
-.chip:hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
 .chip:has(:checked) { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .chip:has(:focus-visible), .choice:has(:focus-visible), .drop:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .choices { display: grid; gap: var(--space-xs); margin-top: var(--space-sm); }
 .choice { min-height: var(--control-h); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
-.choice:hover { background: var(--color-paper-3); }
 .choice:has(:checked) { border-color: var(--color-accent); }
 .choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
 .choice b { display: block; font-weight: 600; }
@@ -109,7 +104,6 @@ form { display: grid; gap: var(--space-lg); }
 .field [aria-invalid="true"] { border-color: var(--color-error); }
 .field ::placeholder { color: var(--color-muted); }
 .drop { min-height: 148px; display: grid; justify-items: center; align-content: center; gap: var(--space-xs); padding: var(--space-lg); border: var(--rule-hair) dashed var(--color-muted); border-radius: var(--radius-control); text-align: center; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
-.drop:hover { background: var(--color-paper-3); }
 .drop b { font-weight: 600; overflow-wrap: anywhere; }
 .drop small { color: var(--color-muted); font-size: var(--text-sm); }
 
@@ -119,7 +113,6 @@ form { display: grid; gap: var(--space-lg); }
 .orbit__ring { width: calc(2 * var(--orbit-r)); height: calc(2 * var(--orbit-r)); border: var(--rule-hair) solid var(--color-rule); border-radius: 50%; }
 .orbit__btn { width: 88px; display: grid; justify-items: center; gap: var(--space-2xs); padding: 0; border: 0; border-radius: var(--radius-control); background: none; font-size: var(--text-sm); font-weight: 600; line-height: 1.2; text-decoration: none; transform: rotate(var(--a)) translateY(calc(-1 * var(--orbit-r))) rotate(calc(-1 * var(--a))); }
 .orbit__disc { width: var(--orbit-disc); height: var(--orbit-disc); display: grid; place-items: center; border: var(--rule-hair) solid var(--color-rule); border-radius: 50%; background: var(--color-paper-3); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.orbit__btn:hover .orbit__disc { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
 .orbit__btn:active .orbit__disc { transform: scale(0.94); }
 .orbit__btn.is-fit .orbit__disc { border-color: var(--color-accent); }
 
@@ -147,7 +140,6 @@ form { display: grid; gap: var(--space-lg); }
 .rows { border-top: var(--rule-hair) solid var(--color-rule); }
 .row { min-height: 64px; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); text-decoration: none; }
 a.row, label.row { cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
-a.row:hover, label.row:hover { background: var(--color-paper-3); }
 .row--plain { grid-template-columns: minmax(0, 1fr) auto; }
 .row__n { color: var(--color-accent); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; }
 .row b { display: block; font-weight: 600; }
@@ -156,7 +148,6 @@ a.row:hover, label.row:hover { background: var(--color-paper-3); }
 .row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); }
 .tabs { display: flex; gap: var(--space-xs); overflow-x: auto; scrollbar-width: none; padding-block: var(--space-3xs); }
 .tab { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-xs) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out); }
-.tab:hover { background: var(--color-paper-3); }
 .tab[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .switch { position: relative; width: 52px; height: 44px; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
 .switch::before { content: ""; position: absolute; inset: 6px 0; border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out); }
@@ -179,10 +170,27 @@ a.row:hover, label.row:hover { background: var(--color-paper-3); }
 .clip b { font-weight: 600; }
 .clip small { color: var(--color-muted); font-size: var(--text-sm); }
 
+/* отклик на касание и плавная смена экранов */
+a.row:active, label.row:active, .choice:active, .drop:active { background: var(--color-paper-3); }
+.chip:active, .tab:active { transform: scale(0.97); }
+[data-ready] .view { animation: enter var(--dur-short) var(--ease-out); }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (hover: hover) {
+  .iconbtn:hover { background: var(--color-paper-3); }
+  .btn:hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
+  .btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink)); }
+  .chip:not(:has(:checked)):hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
+  .choice:hover { background: var(--color-paper-3); }
+  .drop:hover { background: var(--color-paper-3); }
+  .orbit__btn:hover .orbit__disc { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+  a.row:hover, label.row:hover { background: var(--color-paper-3); }
+  .tab:not([aria-current]):hover { background: var(--color-paper-3); }
+}
 @media (max-width: 60rem) {
   .stage { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
-  .phone { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
-  .panel { order: 2; max-width: none; padding: var(--space-xl) var(--space-md); }
+  .phone { width: 100%; height: auto; min-height: 100dvh; overflow: visible; border: 0; border-radius: 0; }
+  .screen { overflow: visible; padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom)); }
+  .panel { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -216,13 +224,13 @@ a.row:hover, label.row:hover { background: var(--color-paper-3); }
   </aside>
 
   <main class="phone">
-    <header class="bar">
-      <button class="iconbtn bar__back" type="button" id="back" aria-label="Назад"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
-      <p class="wordmark">Fighter <b>Media</b></p>
-      <a class="iconbtn bar__socials" href="#socials" aria-label="Соцсети"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></a>
-    </header>
 
     <div class="screen" id="screen">
+      <header class="bar">
+        <button class="iconbtn bar__back" type="button" id="back" aria-label="Назад"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <p class="wordmark">Fighter <b>Media</b></p>
+        <a class="iconbtn bar__socials" href="#socials" aria-label="Соцсети"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></a>
+      </header>
 
       <section class="view" data-view="start">
         <h1 tabindex="-1">Какой у тебя спорт?</h1>
@@ -233,6 +241,7 @@ a.row:hover, label.row:hover { background: var(--color-paper-3); }
           <p class="err" id="goal-err" hidden>Выбери хотя бы одну цель.</p>
           <button class="btn btn--primary" type="submit">Начать</button>
         </form>
+        <p class="note">Это прототип: действия имитируются, ничего не загружается и не публикуется.</p>
       </section>
 
       <section class="view" data-view="home">
@@ -248,6 +257,7 @@ a.row:hover, label.row:hover { background: var(--color-paper-3); }
           <a class="btn" href="#make/17">Улучшить моё видео</a>
           <a class="btn" href="#idea">AI, придумай за меня</a>
         </div>
+        <a class="link" href="#start">Изменить спорт и цели</a>
       </section>
 
       <section class="view" data-view="formats">
@@ -526,10 +536,13 @@ function route() {
   document.body.dataset.view = view.dataset.view;
   if (enter[view.dataset.view]) enter[view.dataset.view](arg);
   $('screen').scrollTop = 0;
+  scrollTo(0, 0);
   view.querySelector('h1').focus({ preventScroll: true });
 }
 addEventListener('hashchange', route);
 route();
+document.body.dataset.ready = '';
+addEventListener('touchstart', () => {}, { passive: true }); // без слушателя iOS не показывает :active
 
 // Действия
 $('back').addEventListener('click', () => history.back());
