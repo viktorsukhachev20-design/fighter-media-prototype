@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ru" data-theme="red">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fighter Media, прототип</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Кликабельный прототип Fighter Media: путь бойца от выбора спорта до публикации ролика. Все действия имитируются.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom · idea: "кожи приложения это углы ринга: пояс, красный угол, синий угол"
+ * paper: oklch(96% 0.006 250) · accent: oklch(50% 0.2 27) · display: Fira Sans Extra Condensed · body: system sans
+ * nav: верхняя планка с кнопкой назад и входом в соцсети · signature: орбита из шести разделов вокруг аватара бойца · states: default, loading, empty, error
+ * axes: light/grotesk-condensed/chromatic-red · posture: акцент только на главном действии и на выбранном пункте · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, без фото бойца аватар пустой; поставил монограмму и слот под пять кадров из Flow */
+/* Hallmark · waive 47b · one frame, the working prototype inside · the phone frame tells a viewer this prototype is a mobile app, and the live prototype runs inside it */
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --font-display: "Fira Sans Extra Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-control: 14px; --radius-phone: 44px; --radius-pill: 999px; --rule-hair: 1px;
+  --phone-w: 390px; --phone-h: 844px; --control-h: 52px;
+  --orbit-r: min(118px, 33cqw); --orbit-disc: 60px; --avatar-l: min(112px, calc(62cqw - 110px)); --avatar-s: 44px;
+  --container: 1120px;
+
+  /* кожа «Пояс»: чёрный с золотом из презентации */
+  --color-paper: oklch(15% 0.012 270); --color-paper-2: oklch(11% 0.012 270); --color-paper-3: oklch(22% 0.016 270);
+  --color-ink: oklch(96% 0.008 90); --color-ink-2: oklch(84% 0.01 90); --color-muted: oklch(70% 0.012 270);
+  --color-rule: oklch(34% 0.016 270);
+  --color-accent: oklch(80% 0.125 82); --color-accent-ink: oklch(18% 0.03 80); --color-focus: oklch(88% 0.13 88);
+  --color-error: oklch(74% 0.16 27);
+  color-scheme: dark;
+}
+:root[data-theme="red"] {
+  /* кожа «Красный угол»: светлый настил ринга, красный акцент */
+  --color-paper: oklch(96% 0.006 250); --color-paper-2: oklch(90% 0.01 250); --color-paper-3: oklch(92% 0.008 250);
+  --color-ink: oklch(20% 0.02 260); --color-ink-2: oklch(32% 0.02 260); --color-muted: oklch(44% 0.02 260);
+  --color-rule: oklch(76% 0.014 250);
+  --color-accent: oklch(50% 0.2 27); --color-accent-ink: oklch(98% 0.01 27); --color-focus: oklch(42% 0.19 27);
+  --color-error: oklch(46% 0.2 27);
+  color-scheme: light;
+}
+:root[data-theme="blue"] {
+  /* кожа «Синий угол»: тёмно-синий, светлый голубой акцент */
+  --color-paper: oklch(22% 0.06 262); --color-paper-2: oklch(17% 0.05 262); --color-paper-3: oklch(30% 0.07 262);
+  --color-ink: oklch(97% 0.01 250); --color-ink-2: oklch(88% 0.02 250); --color-muted: oklch(77% 0.03 255);
+  --color-rule: oklch(42% 0.06 262);
+  --color-accent: oklch(86% 0.09 232); --color-accent-ink: oklch(22% 0.06 262); --color-focus: oklch(90% 0.08 232);
+  --color-error: oklch(78% 0.14 27);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper-2); }
+body { margin: 0; background: var(--color-paper-2); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 30%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-synthesis: none; text-transform: uppercase; line-height: 1.08; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--text-3xl); }
+h1:focus { outline: none; }
+h2 { font-size: var(--text-3xl); }
+p { margin: 0; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-weight: 600; }
+button, input, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.sprite { position: absolute; width: 0; height: 0; }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* сцена: слева пояснение, справа телефон */
+.stage { max-width: var(--container); min-height: 100dvh; margin-inline: auto; padding: var(--space-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xl); align-items: center; }
+.panel { display: grid; gap: var(--space-lg); max-width: 28rem; }
+.panel p { color: var(--color-ink-2); }
+.skins { display: grid; gap: var(--space-xs); }
+.skins__list { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.link { justify-self: start; text-underline-offset: 0.2em; padding-block: var(--space-sm); }
+
+.phone { width: var(--phone-w); height: min(var(--phone-h), calc(100dvh - 2 * var(--space-lg))); display: flex; flex-direction: column; overflow: hidden; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-phone); }
+.bar { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-xs); }
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; text-transform: uppercase; text-align: center; }
+.wordmark b { color: var(--color-accent); font-weight: inherit; }
+.iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+.iconbtn:hover { background: var(--color-paper-3); }
+.iconbtn:active { transform: scale(0.96); }
+[data-view="start"] .bar .iconbtn, [data-view="home"] .bar__back, [data-view="socials"] .bar__socials { visibility: hidden; }
+.screen { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-md) var(--space-md) var(--space-lg); }
+.view { display: grid; gap: var(--space-lg); align-content: start; }
+.lede { color: var(--color-ink-2); }
+.note { color: var(--color-muted); font-size: var(--text-sm); }
+.err { color: var(--color-error); font-size: var(--text-sm); }
+form { display: grid; gap: var(--space-lg); }
+
+/* кнопки */
+.btn { min-height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-3); color: var(--color-ink); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn--primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink)); }
+.actions { display: grid; gap: var(--space-xs); }
+
+/* выбор: чипы и строки с радио */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.chip { min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-xs) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-3); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.chip:hover { background: color-mix(in oklab, var(--color-paper-3) 86%, var(--color-ink)); }
+.chip:has(:checked) { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.chip:has(:focus-visible), .choice:has(:focus-visible), .drop:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.choices { display: grid; gap: var(--space-xs); margin-top: var(--space-sm); }
+.choice { min-height: var(--control-h); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.choice:hover { background: var(--color-paper-3); }
+.choice:has(:checked) { border-color: var(--color-accent); }
+.choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
+.choice b { display: block; font-weight: 600; }
+.choice small { display: block; color: var(--color-muted); font-size: var(--text-sm); }
+
+/* поля */
+.field { display: grid; gap: var(--space-xs); font-weight: 600; }
+.field input, .field textarea { width: 100%; min-height: var(--control-h); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-control); background: var(--color-paper-3); font-weight: 400; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--color-error); }
+.field ::placeholder { color: var(--color-muted); }
+.drop { min-height: 148px; display: grid; justify-items: center; align-content: center; gap: var(--space-xs); padding: var(--space-lg); border: var(--rule-hair) dashed var(--color-muted); border-radius: var(--radius-control); text-align: center; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.drop:hover { background: var(--color-paper-3); }
+.drop b { font-weight: 600; overflow-wrap: anywhere; }
+.drop small { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* орбита: шесть разделов по кругу, в центре аватар */
+.orbit { height: calc(2 * var(--orbit-r) + 100px); display: grid; place-items: center; container-type: inline-size; }
+.orbit > * { grid-area: 1 / 1; }
+.orbit__ring { width: calc(2 * var(--orbit-r)); height: calc(2 * var(--orbit-r)); border: var(--rule-hair) solid var(--color-rule); border-radius: 50%; }
+.orbit__btn { width: 88px; display: grid; justify-items: center; gap: var(--space-2xs); padding: 0; border: 0; border-radius: var(--radius-control); background: none; font-size: var(--text-sm); font-weight: 600; line-height: 1.2; text-decoration: none; transform: rotate(var(--a)) translateY(calc(-1 * var(--orbit-r))) rotate(calc(-1 * var(--a))); }
+.orbit__disc { width: var(--orbit-disc); height: var(--orbit-disc); display: grid; place-items: center; border: var(--rule-hair) solid var(--color-rule); border-radius: 50%; background: var(--color-paper-3); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.orbit__btn:hover .orbit__disc { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.orbit__btn:active .orbit__disc { transform: scale(0.94); }
+
+/* аватар: пять кадров стопкой, пока кадров нет, видна монограмма */
+.avatar { width: var(--avatar-s); height: var(--avatar-s); flex: none; display: block; padding: var(--space-3xs); border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-paper); animation: breathe 5s ease-in-out infinite; }
+.avatar--l { width: var(--avatar-l); height: var(--avatar-l); padding: var(--space-2xs); cursor: pointer; }
+.avatar__face { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--color-paper-3); font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); line-height: 1; }
+.avatar--l .avatar__face { font-size: var(--text-3xl); }
+.f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.f--idle { opacity: 1; }
+.f--blink { animation: blink 4.8s infinite; }
+[data-mood="talk"] .f--talk { animation: talk 0.36s steps(1) infinite; }
+[data-mood="happy"] .f--happy, [data-mood="wow"] .f--wow { opacity: 1; }
+[data-mood="happy"] .f--blink, [data-mood="wow"] .f--blink { animation: none; }
+[data-mood="happy"] .avatar--l { animation: jump 0.7s var(--ease-out); }
+@keyframes breathe { 0%, 100% { transform: translateY(3px) scale(1); } 50% { transform: translateY(-3px) scale(1.012); } }
+@keyframes blink { 0%, 95.9% { opacity: 0; } 96%, 99% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes talk { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes jump { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-18px); } }
+
+.say { min-height: 3em; color: var(--color-ink-2); text-align: center; }
+.manager { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-sm); color: var(--color-ink-2); }
+
+/* строки: форматы, идеи, площадки, отчёт */
+.rows { border-top: var(--rule-hair) solid var(--color-rule); }
+.row { min-height: 64px; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); text-decoration: none; }
+a.row, label.row { cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+a.row:hover, label.row:hover { background: var(--color-paper-3); }
+.row--plain { grid-template-columns: minmax(0, 1fr) auto; }
+.row__n { color: var(--color-accent); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; }
+.row b { display: block; font-weight: 600; }
+.row small { display: block; color: var(--color-muted); font-size: var(--text-sm); }
+.row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); }
+.tabs { display: flex; gap: var(--space-xs); overflow-x: auto; scrollbar-width: none; padding-block: var(--space-3xs); }
+.tab { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: var(--space-xs) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out); }
+.tab:hover { background: var(--color-paper-3); }
+.tab[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
+.switch { position: relative; width: 52px; height: 44px; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.switch::before { content: ""; position: absolute; inset: 6px 0; border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); background: var(--color-paper-3); transition: background-color var(--dur-short) var(--ease-out); }
+.switch::after { content: ""; position: absolute; left: 3px; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: var(--color-ink); transition: transform var(--dur-short) var(--ease-out); }
+.switch[aria-checked="true"]::before { border-color: var(--color-accent); background: var(--color-accent); }
+.switch[aria-checked="true"]::after { background: var(--color-accent-ink); transform: translateX(20px); }
+
+/* шаги съёмки и ход сборки */
+.steps { display: grid; gap: var(--space-md); counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-sm); counter-increment: step; }
+.steps li::before { content: counter(step); color: var(--color-accent); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1.1; }
+.progress { display: grid; gap: var(--space-md); }
+.progress li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--space-sm); color: var(--color-muted); }
+.progress .i { opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.progress [data-done] { color: var(--color-ink); }
+.progress [data-done] .i { opacity: 1; color: var(--color-accent); }
+
+/* место под ролик на согласовании */
+.clip { width: min(100%, 200px); aspect-ratio: 9 / 16; justify-self: center; display: grid; place-items: center; align-content: center; gap: var(--space-xs); padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-paper-3); text-align: center; }
+.clip b { font-weight: 600; }
+.clip small { color: var(--color-muted); font-size: var(--text-sm); }
+
+@media (max-width: 60rem) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .phone { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  .panel { order: 2; max-width: none; padding: var(--space-xl) var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body data-view="start">
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div class="stage">
+  <aside class="panel">
+    <h2>Fighter Media: прототип</h2>
+    <p>Путь бойца от знакомства до публикации ролика. Все действия имитируются: видео не загружается, ничего не генерируется и не публикуется.</p>
+    <fieldset class="skins">
+      <legend>Кожа</legend>
+      <div class="skins__list">
+        <label class="chip"><input class="visually-hidden" type="radio" name="skin" value="belt">Пояс</label>
+        <label class="chip"><input class="visually-hidden" type="radio" name="skin" value="red" checked>Красный угол</label>
+        <label class="chip"><input class="visually-hidden" type="radio" name="skin" value="blue">Синий угол</label>
+      </div>
+    </fieldset>
+    <a class="link" href="#start">Начать заново</a>
+    <noscript><p>Прототипу нужен JavaScript: без него экраны показаны списком и кнопки не работают.</p></noscript>
+  </aside>
+
+  <main class="phone">
+    <header class="bar">
+      <button class="iconbtn bar__back" type="button" id="back" aria-label="Назад"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <p class="wordmark">Fighter <b>Media</b></p>
+      <a class="iconbtn bar__socials" href="#socials" aria-label="Соцсети"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg></a>
+    </header>
+
+    <div class="screen" id="screen">
+
+      <section class="view" data-view="start">
+        <h1 tabindex="-1">Какой у тебя спорт?</h1>
+        <p class="lede">AI-менеджер подстроит идеи, сценарии и ракурсы под твою дисциплину.</p>
+        <form id="f-start">
+          <fieldset><legend class="visually-hidden">Вид спорта</legend><div class="chips" id="sports"></div></fieldset>
+          <fieldset><legend>Чего хочешь добиться?</legend><div class="choices" id="goals"></div></fieldset>
+          <button class="btn btn--primary" type="submit">Начать</button>
+        </form>
+      </section>
+
+      <section class="view" data-view="home">
+        <h1 class="visually-hidden" tabindex="-1">Главная</h1>
+        <nav class="orbit" id="orbit" aria-label="Разделы форматов">
+          <span class="orbit__ring" aria-hidden="true"></span>
+          <button class="avatar avatar--l" type="button" id="me" aria-label="Твой аватар"><span class="avatar__face" data-avatar>FM</span></button>
+        </nav>
+        <p class="say" id="say" aria-live="polite"></p>
+        <div class="actions">
+          <a class="btn" href="#make/16">Создать по примеру</a>
+          <a class="btn" href="#make/17">Улучшить моё видео</a>
+          <a class="btn" href="#idea">AI, придумай за меня</a>
+        </div>
+      </section>
+
+      <section class="view" data-view="formats">
+        <h1 tabindex="-1">17 форматов</h1>
+        <nav class="tabs" id="tabs" aria-label="Группы форматов"></nav>
+        <ul class="rows" id="formats"></ul>
+      </section>
+
+      <section class="view" data-view="ref">
+        <h1 tabindex="-1">Создать по примеру</h1>
+        <p class="lede">Пришли ссылку на ролик, который нравится. AI разберёт идею и монтаж и соберёт твою версию.</p>
+        <form id="f-ref" novalidate>
+          <label class="field"><span>Ссылка на ролик</span>
+            <input type="url" id="ref-url" inputmode="url" autocomplete="off" placeholder="https://…" aria-describedby="ref-err">
+          </label>
+          <p class="err" id="ref-err" hidden>Нужна ссылка, которая начинается с https://</p>
+          <fieldset><legend>Кто в кадре?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="who" value="avatar" checked><span><b>Мой AI-аватар</b><small>Новый ролик с твоим цифровым образом, снимать не нужно.</small></span></label>
+              <label class="choice"><input type="radio" name="who" value="self"><span><b>Сниму сам</b><small>Пошаговый сценарий: куда поставить телефон, ракурсы, движения.</small></span></label>
+            </div>
+          </fieldset>
+          <button class="btn btn--primary" type="submit">Дальше</button>
+        </form>
+      </section>
+
+      <section class="view" data-view="improve">
+        <h1 tabindex="-1">Улучшить моё видео</h1>
+        <p class="lede">Загрузи тренировку, старт или спарринг. AI выберет лучшие моменты и соберёт ролик.</p>
+        <form id="f-improve">
+          <label class="drop">
+            <input class="visually-hidden" type="file" id="file" accept="video/*">
+            <svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>
+            <b id="file-name">Выбрать видео</b>
+            <small>Файл остаётся на твоём устройстве. Можно без файла: покажу на примере.</small>
+          </label>
+          <button class="btn btn--primary" type="submit">Собрать ролик</button>
+        </form>
+      </section>
+
+      <section class="view" data-view="idea">
+        <h1 tabindex="-1">AI, придумай за меня</h1>
+        <p class="lede">Три темы под твой спорт. Выбери одну, дам сценарий и план съёмки.</p>
+        <ul class="rows" id="ideas"></ul>
+      </section>
+
+      <section class="view" data-view="plan">
+        <h1 tabindex="-1">План съёмки</h1>
+        <div class="manager"><span class="avatar"><span class="avatar__face" data-avatar>FM</span></span><p id="plan-say"></p></div>
+        <ol class="steps" id="plan-steps"></ol>
+        <a class="btn btn--primary" href="#processing">Я снял, собрать ролик</a>
+      </section>
+
+      <section class="view" data-view="processing">
+        <h1 tabindex="-1">Собираю ролик</h1>
+        <ul class="progress" id="progress" aria-live="polite"></ul>
+      </section>
+
+      <section class="view" data-view="review">
+        <h1 tabindex="-1">На согласование</h1>
+        <div class="clip">
+          <svg class="i" aria-hidden="true"><use href="#i-play"/></svg>
+          <b id="clip-name"></b>
+          <small id="clip-ver"></small>
+        </div>
+        <div class="manager"><span class="avatar"><span class="avatar__face" data-avatar>FM</span></span><p>Ролик выйдет только после твоего «Одобрить».</p></div>
+        <div class="actions">
+          <a class="btn btn--primary" href="#publish">Одобрить</a>
+          <button class="btn" type="button" id="b-fix">Попросить правки</button>
+        </div>
+        <form id="f-fix" hidden>
+          <label class="field"><span>Что исправить</span><textarea id="fix-text" rows="3" required></textarea></label>
+          <div class="actions">
+            <button class="btn" type="button" id="b-voice"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span id="voice-label">Сказать голосом</span></button>
+            <button class="btn btn--primary" type="submit">Отправить правки</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" data-view="publish">
+        <h1 tabindex="-1">Куда публикуем?</h1>
+        <form id="f-pub" novalidate>
+          <ul class="rows" id="pub-list"></ul>
+          <p class="note" id="pub-empty" hidden>Пока не подключена ни одна площадка.</p>
+          <p class="err" id="pub-err" hidden>Выбери хотя бы одну площадку.</p>
+          <div class="actions">
+            <button class="btn btn--primary" type="submit" id="b-pub">Опубликовать</button>
+            <a class="btn" href="#socials">Подключить соцсети</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" data-view="report">
+        <h1 tabindex="-1">Отчёт</h1>
+        <ul class="rows" id="report"></ul>
+        <p class="note">Это прототип: ролик никуда не отправлен.</p>
+        <a class="btn btn--primary" href="#home">На главную</a>
+      </section>
+
+      <section class="view" data-view="socials">
+        <h1 tabindex="-1">Соцсети</h1>
+        <p class="lede">Подключи свои аккаунты. Ролики выходят только после твоего одобрения.</p>
+        <ul class="rows" id="socials"></ul>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// Данные. Тексты форматов из презентации (утверждённые правки), сокращены до строки.
+const SPORTS = [
+  { n: 'MMA', at: 'в MMA' }, { n: 'Бокс', at: 'в боксе' }, { n: 'Борьба', at: 'в борьбе' },
+  { n: 'Дзюдо', at: 'в дзюдо' }, { n: 'Джиу-джитсу', at: 'в джиу-джитсу' }, { n: 'Плавание', at: 'в плавании' },
+  { n: 'Лёгкая атлетика', at: 'в лёгкой атлетике' }, { n: 'Тяжёлая атлетика', at: 'в тяжёлой атлетике' }, { n: 'Гимнастика', at: 'в гимнастике' },
+];
+const GOALS = ['Вырастить личный бренд', 'Найти спонсоров', 'Выйти на зарубежную аудиторию', 'Вести соцсети регулярно'];
+const SECTIONS = [
+  { t: 'Съёмка', i: 'camera' }, { t: 'Экспертиза', i: 'target' }, { t: 'Личность', i: 'user' },
+  { t: 'Ценность', i: 'star' }, { t: 'Масштаб', i: 'globe' }, { t: 'Вирусное', i: 'bolt' },
+];
+// s: раздел, p: путь создания (improve: своё видео, plan: съёмка по шагам, ref: по примеру)
+const FORMATS = [
+  { n: 1, s: 0, p: 'improve', t: 'Моя тренировка', d: 'Сильные кадры из обычной записи, монтаж и титры.' },
+  { n: 2, s: 0, p: 'improve', t: 'Мой спарринг / поединок', d: 'Зрелищные моменты, повторы и замедления.' },
+  { n: 3, s: 0, p: 'improve', t: 'День из жизни', d: 'Зал, поездки и быт в одной истории.' },
+  { n: 4, s: 1, p: 'plan', t: 'Мой AI-аватар', d: 'Цифровой образ говорит за тебя на нужном языке.' },
+  { n: 5, s: 1, p: 'improve', t: 'Кинотренировка', d: 'Цвет, свет и звук делают из тренировки клип.' },
+  { n: 6, s: 1, p: 'plan', t: 'Обучение технике', d: 'Разбор движений и ошибок от твоего имени.' },
+  { n: 7, s: 2, p: 'improve', t: 'История победы', d: 'Путь к результату: тренировки, трудности, эмоции.' },
+  { n: 8, s: 2, p: 'improve', t: 'Мотивационный ролик', d: 'История о дисциплине из твоих материалов.' },
+  { n: 9, s: 2, p: 'plan', t: 'AI-интервью', d: 'AI задаёт вопросы голосом и монтирует ответы.' },
+  { n: 10, s: 3, p: 'plan', t: 'Анонс старта', d: 'Афиша и трейлер: дата, место, соперник.' },
+  { n: 11, s: 3, p: 'plan', t: 'Советы начинающим', d: 'С чего начать и каких ошибок избегать.' },
+  { n: 12, s: 3, p: 'improve', t: 'Мой прогресс', d: 'Старые и новые записи в ролике «Было и стало».' },
+  { n: 13, s: 4, p: 'plan', t: 'AI-спецэффекты', d: 'Графика и новые сцены с твоим AI-аватаром.' },
+  { n: 14, s: 4, p: 'improve', t: 'Тренер и команда', d: 'Ролики о тех, кто стоит за победами.' },
+  { n: 15, s: 4, p: 'plan', t: 'Международный контент', d: 'Перевод, субтитры и озвучка для других стран.' },
+  { n: 16, s: 5, p: 'ref', t: 'Вирусный ролик по примеру', d: 'Свой ролик по идее популярного видео.' },
+  { n: 17, s: 5, p: 'improve', t: 'Усиль мою тренировку', d: 'Лучшие моменты, замедления и приближения.' },
+];
+const IDEAS = [
+  { n: 11, t: (s) => `Три ошибки новичка ${s.at}` },
+  { n: 1, t: () => 'Один раунд на груше без склеек' },
+  { n: 3, t: () => 'Утро в день тренировки' },
+];
+const PLAN = [
+  'Поставь телефон вертикально на штатив, на уровне груди, в трёх шагах от себя.',
+  'Сними 20 секунд работы сбоку: в кадре стойка и движение целиком.',
+  'Опусти телефон на уровень пояса и сними ту же серию снизу.',
+  'Скажи в камеру одну фразу: зачем ты сегодня в зале.',
+];
+const STAGES = ['Выбираю сильные моменты', 'Монтирую и ставлю титры', 'Готовлю версию на согласование'];
+// auto: есть ли автопубликация через API площадки (в прототипе это пример двух статусов отчёта)
+const PLATFORMS = [{ id: 'ig', t: 'Instagram', auto: true }, { id: 'tt', t: 'TikTok', auto: false }, { id: 'yt', t: 'YouTube', auto: true }];
+const FRAMES = ['idle', 'blink', 'happy', 'wow', 'talk'];
+
+console.assert(FORMATS.length === 17 && SECTIONS.every((_, i) => FORMATS.some((f) => f.s === i)), 'форматы: должно быть 17, в каждом разделе хотя бы один');
+
+const S = { sport: SPORTS[0], clip: FORMATS[0].t, ver: 1, on: {}, picked: [] };
+const $ = (id) => document.getElementById(id);
+const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const num = (n) => String(n).padStart(2, '0');
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function mood(name, ms) {
+  document.body.dataset.mood = name;
+  later(() => delete document.body.dataset.mood, ms);
+}
+function say(text) {
+  $('say').textContent = text;
+  mood('talk', 1400);
+}
+
+// Разовая отрисовка списков из данных
+$('sports').innerHTML = SPORTS.map((s, i) => `<label class="chip"><input class="visually-hidden" type="radio" name="sport" value="${i}"${i ? '' : ' checked'}>${s.n}</label>`).join('');
+$('goals').innerHTML = GOALS.map((g, i) => `<label class="choice"><input type="radio" name="goal" value="${i}"${i ? '' : ' checked'}><span><b>${g}</b></span></label>`).join('');
+$('orbit').insertAdjacentHTML('beforeend', SECTIONS.map((s, i) => `<a class="orbit__btn" href="#formats/${i}" style="--a:${i * 60}deg"><span class="orbit__disc">${icon(s.i)}</span>${s.t}</a>`).join(''));
+$('plan-steps').innerHTML = PLAN.map((p) => `<li><span>${p}</span></li>`).join('');
+$('socials').innerHTML = PLATFORMS.map((p) => `<li class="row row--plain"><span><b>${p.t}</b><small id="st-${p.id}">Не подключён</small></span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="${p.t}" data-id="${p.id}"></button></li>`).join('');
+
+// Что показать при входе на экран
+const enter = {
+  home() { say(`${S.sport.n}. Что снимаем сегодня?`); },
+  formats(arg) {
+    const cur = SECTIONS[+arg] ? +arg : 0;
+    $('tabs').innerHTML = SECTIONS.map((s, i) => `<a class="tab" href="#formats/${i}"${i === cur ? ' aria-current="page"' : ''}>${s.t}</a>`).join('');
+    $('formats').innerHTML = FORMATS.filter((f) => f.s === cur).map((f) => `<li><a class="row" href="#make/${f.n}"><span class="row__n num">${num(f.n)}</span><span><b>${f.t}</b><small>${f.d}</small></span>${icon('chev')}</a></li>`).join('');
+    $('tabs').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  },
+  idea() {
+    $('ideas').innerHTML = IDEAS.map((idea, i) => `<li><a class="row row--plain" href="#plan/${i}"><span><b>${idea.t(S.sport)}</b><small>Формат ${num(idea.n)}</small></span>${icon('chev')}</a></li>`).join('');
+  },
+  plan(arg) {
+    if (IDEAS[+arg]) { S.clip = IDEAS[+arg].t(S.sport); S.ver = 1; }
+    $('plan-say').textContent = `«${S.clip}»: сниму с тобой по шагам.`;
+    mood('talk', 1400);
+  },
+  processing() {
+    $('progress').innerHTML = STAGES.map((s) => `<li>${icon('check')}<span>${s}</span></li>`).join('');
+    [...$('progress').children].forEach((li, i) => later(() => li.setAttribute('data-done', ''), 700 * (i + 1)));
+    later(() => location.replace('#review'), 700 * STAGES.length + 500);
+  },
+  review() {
+    $('clip-name').textContent = S.clip;
+    $('clip-ver').textContent = `Версия ${S.ver}`;
+    $('f-fix').hidden = true;
+    $('b-fix').hidden = false;
+    mood('wow', 1200);
+  },
+  publish() {
+    const on = PLATFORMS.filter((p) => S.on[p.id]);
+    $('pub-list').innerHTML = on.map((p) => `<li><label class="row row--plain"><b>${p.t}</b><input type="checkbox" name="pf" value="${p.id}" checked></label></li>`).join('');
+    $('pub-list').hidden = $('b-pub').hidden = !on.length;
+    $('pub-empty').hidden = !!on.length;
+    $('pub-err').hidden = true;
+  },
+  report() {
+    const done = PLATFORMS.filter((p) => S.picked.includes(p.id));
+    $('report').innerHTML = done.map((p) => `<li class="row row--plain"><span><b>${p.t}</b><small>${p.auto ? 'В очереди на прайм-тайм' : 'Площадка ограничила автопубликацию: ролик готов к ручной выкладке'}</small></span></li>`).join('');
+    mood('happy', 700);
+  },
+};
+
+const views = [...document.querySelectorAll('.view')];
+function route() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  delete document.body.dataset.mood;
+  const [name, arg] = location.hash.slice(1).split('/');
+  if (name === 'make') {
+    const f = FORMATS.find((x) => x.n === +arg) || FORMATS[0];
+    S.clip = f.t;
+    S.ver = 1;
+    return location.replace('#' + f.p);
+  }
+  const view = views.find((v) => v.dataset.view === name) || views[0];
+  views.forEach((v) => { v.hidden = v !== view; });
+  document.body.dataset.view = view.dataset.view;
+  if (enter[view.dataset.view]) enter[view.dataset.view](arg);
+  $('screen').scrollTop = 0;
+  view.querySelector('h1').focus({ preventScroll: true });
+}
+addEventListener('hashchange', route);
+route();
+
+// Действия
+$('back').addEventListener('click', () => history.back());
+$('f-start').addEventListener('submit', (e) => {
+  e.preventDefault();
+  S.sport = SPORTS[+new FormData(e.target).get('sport')];
+  location.hash = '#home';
+});
+$('me').addEventListener('click', () => {
+  $('say').textContent = 'Готов. Выбирай раздел по кругу или один из трёх путей ниже.';
+  mood('happy', 700);
+});
+$('f-ref').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('ref-url');
+  let ok = false;
+  try { ok = /^https?:$/.test(new URL(input.value.trim()).protocol); } catch { /* не ссылка */ }
+  input.setAttribute('aria-invalid', String(!ok));
+  $('ref-err').hidden = ok;
+  if (!ok) return input.focus();
+  location.hash = new FormData(e.target).get('who') === 'self' ? '#plan' : '#processing';
+});
+$('file').addEventListener('change', (e) => {
+  $('file-name').textContent = e.target.files[0] ? e.target.files[0].name : 'Выбрать видео';
+});
+$('f-improve').addEventListener('submit', (e) => {
+  e.preventDefault();
+  location.hash = '#processing';
+});
+$('b-fix').addEventListener('click', () => {
+  $('b-fix').hidden = true;
+  $('f-fix').hidden = false;
+  $('fix-text').focus();
+});
+$('b-voice').addEventListener('click', () => {
+  // имитация голосовой правки: фраза из презентации
+  $('voice-label').textContent = 'Слушаю';
+  $('b-voice').disabled = true;
+  later(() => {
+    $('fix-text').value = 'Убери третий кадр, сделай музыку энергичнее';
+    $('voice-label').textContent = 'Сказать голосом';
+    $('b-voice').disabled = false;
+  }, 1200);
+});
+$('f-fix').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('fix-text').value = '';
+  S.ver += 1;
+  location.hash = '#processing';
+});
+$('f-pub').addEventListener('submit', (e) => {
+  e.preventDefault();
+  S.picked = new FormData(e.target).getAll('pf');
+  $('pub-err').hidden = S.picked.length > 0;
+  if (S.picked.length) location.hash = '#report';
+});
+$('socials').addEventListener('click', (e) => {
+  const sw = e.target.closest('.switch');
+  if (!sw) return;
+  const on = S.on[sw.dataset.id] = !S.on[sw.dataset.id];
+  sw.setAttribute('aria-checked', String(on));
+  $('st-' + sw.dataset.id).textContent = on ? 'Подключён' : 'Не подключён';
+});
+
+// Кожа: запоминаем выбор в браузере, если хранилище доступно
+const skins = [...document.querySelectorAll('[name="skin"]')];
+function setSkin(name) {
+  document.documentElement.dataset.theme = name;
+  skins.forEach((r) => { r.checked = r.value === name; });
+  try { localStorage.setItem('fm-skin', name); } catch { /* приватный режим */ }
+}
+skins.forEach((r) => r.addEventListener('change', () => setSkin(r.value)));
+try {
+  const saved = localStorage.getItem('fm-skin');
+  if (skins.some((r) => r.value === saved)) setSkin(saved);
+} catch { /* приватный режим */ }
+
+// Кадры лица: если в assets/avatar лежат все пять, ставим их вместо монограммы
+const load = (n) => new Promise((ok, no) => { const img = new Image(); img.onload = ok; img.onerror = no; img.src = `assets/avatar/${n}.webp`; });
+load(FRAMES[0]).then(() => Promise.all(FRAMES.slice(1).map(load))).then(() => {
+  document.querySelectorAll('[data-avatar]').forEach((el) => {
+    el.innerHTML = FRAMES.map((n) => `<img class="f f--${n}" src="assets/avatar/${n}.webp" alt="">`).join('');
+  });
+}).catch(() => { /* кадров пока нет: остаётся монограмма */ });
+</script>
+</body>
+</html>
