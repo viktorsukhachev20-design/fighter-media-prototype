@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fighter Media, прототип</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Кликабельный прототип Fighter Media: путь бойца от выбора спорта до публикации ролика. Все действия имитируются.">
@@ -76,6 +76,7 @@ a { color: inherit; }
 .view { display: grid; gap: var(--space-lg); align-content: start; }
 .lede { color: var(--color-ink-2); }
 .note { color: var(--color-muted); font-size: var(--text-sm); }
+.screen > .note { margin-top: var(--space-xl); }
 .err { color: var(--color-error); font-size: var(--text-sm); }
 form { display: grid; gap: var(--space-lg); }
 
@@ -189,7 +190,7 @@ a.row:active, label.row:active, .choice:active, .drop:active { background: var(-
 @media (max-width: 60rem) {
   .stage { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
   .phone { width: 100%; height: auto; min-height: 100dvh; overflow: visible; border: 0; border-radius: 0; }
-  .screen { overflow: visible; padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom)); }
+  .screen { overflow: visible; }
   .panel { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -364,11 +365,15 @@ a.row:active, label.row:active, .choice:active, .drop:active { background: var(-
         <ul class="rows" id="socials"></ul>
       </section>
 
+      <p class="note" id="ver"></p>
     </div>
   </main>
 </div>
 
 <script>
+// Номер версии виден внизу каждого экрана: по нему понятно, что открыто у согласующего.
+const VERSION = 4;
+
 // Данные. Тексты форматов из презентации (утверждённые правки), сокращены до строки.
 const SPORTS = [
   { n: 'MMA', at: 'в MMA' }, { n: 'Бокс', at: 'в боксе' }, { n: 'Борьба', at: 'в борьбе' },
@@ -540,6 +545,8 @@ function route() {
   view.querySelector('h1').focus({ preventScroll: true });
 }
 addEventListener('hashchange', route);
+// Состояние живёт в памяти: после перезагрузки начинаем со знакомства, а не с пустого экрана посередине пути
+if (location.hash && location.hash !== '#start') history.replaceState(null, '', '#start');
 route();
 document.body.dataset.ready = '';
 addEventListener('touchstart', () => {}, { passive: true }); // без слушателя iOS не показывает :active
@@ -613,6 +620,16 @@ $('socials').addEventListener('click', (e) => {
   sw.setAttribute('aria-checked', String(on));
   $('st-' + sw.dataset.id).textContent = on ? 'Подключён' : 'Не подключён';
 });
+
+// GitHub Pages разрешает браузеру хранить страницу 10 минут (встроенный браузер Telegram держит ещё дольше).
+// Сверяемся со свежей копией в обход кэша и переходим на неё, если на сайте версия новее.
+$('ver').textContent = `Прототип, версия ${VERSION}`;
+if (location.protocol.startsWith('http')) {
+  fetch(location.pathname, { cache: 'no-store' }).then((r) => r.text()).then((html) => {
+    const live = +(html.match(/const VERSION = (\d+);/) || [])[1];
+    if (live > VERSION && location.search !== `?v=${live}`) location.replace(`${location.pathname}?v=${live}`);
+  }).catch(() => { /* нет сети: остаёмся на своей версии */ });
+}
 
 // Кадры лица: если в assets/avatar лежат все пять, ставим их вместо монограммы
 const load = (n) => new Promise((ok, no) => { const img = new Image(); img.onload = ok; img.onerror = no; img.src = `assets/avatar/${n}.webp`; });
